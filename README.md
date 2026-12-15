@@ -34,22 +34,22 @@ flowchart LR
 
 | Challenge | What I did |
 | --- | --- |
-| Move a live database, source MySQL only listens on 127.0.0.1 | create a reverse ssh tunnel on port 3307 so that the return traffic can travel back automatically |
-| Reach a server with no public IP | <...> |
-| Keep patient data in Canada | <...> |
-| Run a legacy app without changing its code | <...> |
-| Keep the database password out of code and images | create a config file which contains  password and use secret manager to proect it|
-| Stop outsiders from opening the web app | <...> |
-| Limit damage if the app is compromised | if the client program is hacked, in the database no UPDATE and DELETE permissions are allowed|
+| Move a live database, source MySQL only listens on 127.0.0.1 | Configured a reverse SSH tunnel using port 3307 to provide a secure connection path for Database Migration Service (DMS), enabling data migration and continuous replication without exposing MySQL port 3306 publicly. |
+| Reach a server with no public IP | Used Google Cloud Identity-Aware Proxy (IAP) TCP forwarding to securely connect to the on-premises simulation server and hl-relay VM over SSH without assigning public IP addresses.|
+| Keep patient data in Canada | Deployed regional resources, including Cloud SQL and Cloud Run, in the Toronto region (northamerica-northeast2) and configured regional Secret Manager storage. |
+| Run a legacy app without changing its code | Containerized the existing Flask application with Docker, built the image using Cloud Build, stored it in Artifact Registry, and deployed it to Cloud Run while preserving the application's original configuration path. |
+| Keep the database password out of code and images | Stored the database configuration in Google Cloud Secret Manager and mounted it into Cloud Run at /opt/clinic/config.ini, keeping credentials out of the application source code and container image.|
+| Stop outsiders from opening the web app | Disabled unauthenticated Cloud Run access and granted roles/run.invoker to an authorized service account. Verified that direct requests without valid authentication were denied with HTTP 403. |
+| Limit damage if the app is compromised | Applied the principle of least privilege by granting the clinic_app MySQL user only SELECT and INSERT permissions. Verified that an attempted DELETE operation was rejected by the database.|
 
 ## What broke and how I fixed it
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Cloud SQL import failed with HTTP 412 | <...> | <...> |
-| DMS sync failed on a view / definer | local user accounts do not exist on the cloud| Create user accounts in the cloud |
-| `docker push` returned connection refused | <...> | <...> |
-| Web page suddenly returned 500 | <...> | <...> |
+| Cloud SQL import failed with HTTP 412 | The Cloud SQL service account lacked permission to read the database export file from the Cloud Storage bucket.| Granted the Cloud SQL service account the Storage Object Viewer role on the required bucket, then retried the import successfully. |
+| DMS sync failed on a view / definer | A database view referenced a MySQL account that was not available in the destination Cloud SQL instance.| Reviewed the view's DEFINER dependency and addressed the missing account or definition before validating the migrated view. |
+| `docker push` returned connection refused | The local Docker client could not establish a successful connection to the registry endpoint during the image upload.| Switched to Google Cloud Build to build and publish the container image directly to Artifact Registry, avoiding the failed local push path. |
+| Web page suddenly returned 500 | The application could not connect to its database because the Cloud SQL instance was stopped during a troubleshooting exercise. | Investigated Cloud Run logs to identify the database connection failure and confirmed that database availability was required for the application to function. |
 
 ## Demo
 

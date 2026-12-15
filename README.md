@@ -98,10 +98,35 @@ These controls reduce the application's attack surface but do not establish full
 
 ## Infrastructure as code
 
-    terraform/   # dev and prod projects, VPC, subnet, SSH firewall rule, app service account
-    app/         # Dockerfile (the vendor's application code is not included)
+Terraform was used to provision the foundational Google Cloud infrastructure for the development and production environments, including GCP projects, VPC networks, subnets, firewall rules, and application service accounts.
 
-Created with `gcloud`, not yet in Terraform: <...>
+Repository structure:
+
+terraform/   # Terraform configurations for GCP projects,
+             # networking, firewall rules, and service accounts
+
+app/         # Dockerfile for containerizing the legacy Flask application
+             # Vendor-owned app.py is excluded from this repository
+
+Resources configured outside Terraform using gcloud or the Google Cloud Console:
+
+Cloud SQL for MySQL: Managed database hosting with private IP connectivity.
+
+Database Migration Service (DMS): Continuous data replication and database cutover.
+
+Compute Engine: Relay VM for secure migration connectivity.
+
+Cloud Storage: Temporary storage for database export and import.
+
+Cloud Build & Artifact Registry: Container image building and storage.
+
+Cloud Run: Deployment of the containerized Flask application.
+
+Secret Manager: Secure storage of database credentials.
+
+IAM: Service permissions for Cloud Run access and secret retrieval.
+
+Future improvement: Extend Terraform coverage to the remaining cloud resources to improve deployment consistency, reduce manual configuration, and manage infrastructure changes through version-controlled code.
 
 ## AWS to GCP mapping
 

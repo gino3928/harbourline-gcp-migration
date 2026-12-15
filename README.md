@@ -75,10 +75,26 @@ Cutover check: 60,224 requisitions on both the source and Cloud SQL.
 
 ## Security
 
+The project applies the principle of least privilege at both the cloud infrastructure and database levels. Google Cloud IAM controls service identities and access to cloud resources, while MySQL permissions restrict the operations the application can perform on clinical data.
+
 | Identity | Can do | Cannot do |
 | --- | --- | --- |
-| Service account `clinic-app` (Cloud Run) | <...> | <...> |
-| Database user `clinic_app` | <...> | <...> |
+| Service account `clinic-app` (Cloud Run) | Run the Cloud Run application under a dedicated service identity and access the authorized clinic-config secret through Secret Manager. | Does not receive broad Secret Manager administrative permissions or database root privileges through the documented configuration. |
+| Database user `clinic_app` | Connect to the clinic database from the configured application subnet and execute SELECT and INSERT operations. | Cannot execute UPDATE or DELETE operations or perform database administration under its granted privileges. |
+
+Security controls implemented and tested:
+
+Cloud Run authentication: Unauthenticated requests to the application endpoint were rejected with HTTP 403.
+
+IAM authorization: Granted roles/run.invoker to the authorized relay VM service account instead of allowing public access.
+
+Credential protection: Stored the database configuration in Secret Manager and mounted it into Cloud Run at /opt/clinic/config.ini.
+
+Database least privilege: Restricted clinic_app to SELECT and INSERT. A test DELETE statement returned MySQL error 1142 (permission denied).
+
+Private database networking: Configured Cloud SQL with a private IP and allowed application connectivity through the VPC.
+
+These controls reduce the application's attack surface but do not establish full production security or regulatory compliance.
 
 ## Infrastructure as code
 
@@ -91,13 +107,55 @@ Created with `gcloud`, not yet in Terraform: <...>
 
 | AWS | GCP | One real difference |
 | --- | --- | --- |
-| ECS Fargate | Cloud Run | <...> |
-| ECR | Artifact Registry | <...> |
-| Secrets Manager | Secret Manager | <...> |
-| RDS + AWS DMS | Cloud SQL + Database Migration Service | <...> |
+| ECS Fargate | Cloud Run | Both support containerized applications without managing servers. Cloud Run provides request-driven scaling, including scaling to zero, while ECS on Fargate runs containers as ECS tasks or services with separately configured scaling. |
+| ECR | Artifact Registry | Both store container images. Artifact Registry also supports additional package formats, such as Python and Maven packages, through its repository types. |
+| Secrets Manager | Secret Manager | Both protect sensitive configuration values. In this project, Google Cloud Secret Manager provides the database configuration as a mounted file at the path expected by the legacy application. |
+| RDS + AWS DMS | Cloud SQL + Database Migration Service | Both provide managed relational databases and migration capabilities. This GCP project used a private-IP Cloud SQL instance and DMS continuous replication through a reverse SSH tunnel before cutover. |
 
 ## Current scope and next steps
 
-- <what works today>
-- <the on-prem cron jobs: are they moved? what would they need?>
-- <what you did NOT test>
+Completed in the Guided Lab
+
+Provisioned separate development and production GCP foundations using Terraform.
+
+Migrated a simulated on-premises MySQL database to Cloud SQL using an initial export/import trial followed by DMS continuous replication and cutover.
+
+Validated a 60,224-record migration checkpoint and verified that a new test requisition replicated through Change Data Capture (CDC).
+
+Containerized the legacy Flask application without modifying the vendor-owned application source code.
+
+Built and stored the container image using Cloud Build and Artifact Registry.
+
+Deployed the application to Cloud Run with private database connectivity.
+
+Integrated Secret Manager to protect database credentials.
+
+Verified that unauthenticated Cloud Run access and unauthorized database DELETE operations were rejected.
+
+Investigated application failures using Cloud Run logs and database availability checks.
+
+Known Limitations
+
+Scheduled jobs: The original on-premises application service was disabled after migration. However, the migration did not establish cloud replacements for all on-premises cron jobs. These scheduled tasks still need to be inventoried, reviewed, and migrated separately if required.
+
+Production readiness: This is a guided lab using synthetic healthcare records, not a production-certified clinical system.
+
+Infrastructure coverage: Some GCP resources were created manually with gcloud and are not yet managed by Terraform.
+
+Disaster recovery: Production backup restoration, automated recovery, and disaster recovery procedures have not been fully validated.
+
+Security validation: Additional testing, monitoring, access reviews, and regulatory assessment would be required before handling real patient information.
+
+Next Steps
+
+Migrate scheduled workloads: Review the existing on-premises cron jobs and evaluate Cloud Scheduler with Cloud Run Jobs or another suitable managed execution service.
+
+Expand Terraform coverage: Import or recreate manually configured resources under version-controlled Terraform and establish a controlled deployment workflow.
+
+Improve observability: Add Cloud Monitoring alerts for Cloud Run failures, database connectivity, and application health.
+
+Strengthen reliability: Test Cloud SQL backups and restoration procedures and evaluate high-availability requirements.
+
+Complete production security reviews: Review IAM permissions, service identities, network exposure, audit logs, and applicable healthcare data protection requirements.
+
+Automate deployments: Establish a CI/CD pipeline for building, testing, and deploying container images with controlled approvals.

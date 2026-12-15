@@ -114,7 +114,7 @@ Created with `gcloud`, not yet in Terraform: <...>
 
 ## Current scope and next steps
 
-Completed in the Guided Lab
+**Completed in the Guided Lab**
 
 Provisioned separate development and production GCP foundations using Terraform.
 
@@ -134,7 +134,7 @@ Verified that unauthenticated Cloud Run access and unauthorized database DELETE 
 
 Investigated application failures using Cloud Run logs and database availability checks.
 
-Known Limitations
+**Known Limitations**
 
 Scheduled jobs: The original on-premises application service was disabled after migration. However, the migration did not establish cloud replacements for all on-premises cron jobs. These scheduled tasks still need to be inventoried, reviewed, and migrated separately if required.
 
@@ -146,7 +146,7 @@ Disaster recovery: Production backup restoration, automated recovery, and disast
 
 Security validation: Additional testing, monitoring, access reviews, and regulatory assessment would be required before handling real patient information.
 
-Next Steps
+**Next Steps:**
 
 Migrate scheduled workloads: Review the existing on-premises cron jobs and evaluate Cloud Scheduler with Cloud Run Jobs or another suitable managed execution service.
 

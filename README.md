@@ -53,16 +53,16 @@ flowchart LR
 
 ## Demo
 
-screenshot: web app running on Cloud Run:
+web app running on Cloud Run:
 <img width="2000" height="1174" alt="image" src="https://github.com/user-attachments/assets/e7b041bf-7d7e-4d24-9731-9ce7123f6b7f" />
 
 
-screenshot: new requisition returns 302:
+new requisition returns 302:
 <img width="2465" height="474" alt="image" src="https://github.com/user-attachments/assets/04dfc5f2-e84e-4380-b742-882c61f49259" />
 <img width="2049" height="1386" alt="image" src="https://github.com/user-attachments/assets/115ebbb8-1865-4d75-8aef-6c257c1fa288" />
 
 
-screenshot: DELETE command denied:
+DELETE command denied:
 <img width="2464" height="502" alt="image" src="https://github.com/user-attachments/assets/92e8a0b1-6257-4b7e-bc60-ede7dbf7929a" />
 
 direct URL returns Forbidden:

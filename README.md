@@ -1,16 +1,18 @@
 # Harbourline Clinic Migration to Google Cloud
 
-Migrate data such as patient documents from local clinic physical server to Google Cloud
+Migrated a legacy clinic application and MySQL database from a simulated on-premises environment to Google Cloud, using Database Migration Service (DMS), Cloud SQL, and Cloud Run to support secure data migration, continuous replication, and application modernization.
 
-> Guided lab with a simulated client. All patient data is fake.
+> Guided cloud migration lab with a simulated healthcare client. All patient and clinical records are synthetic.
 
 ## Overview
 
-The main client is a clinic owner who is concerted about  the physical data strorage getting larger and also the clinic is very busy during morning so data trafficing is busy
-so I was asked to find a way to migrate data to GCP during this circumstances.
+Harbourline Clinic is a simulated healthcare organization facing increasing data storage demands and heavy system usage during peak clinic hours. The existing on-premises infrastructure presents challenges in scalability, availability, and ongoing maintenance.
 
-**Core design principle:**  Have to prevent patient data leaking during migration, accomplish client's requirement such as system requirement. In cloud, permissions have to be 
-properly configured following the least privilege.
+The project focused on migrating the clinic's MySQL database and legacy Flask application to Google Cloud while minimizing disruption to daily operations. I used Database Migration Service (DMS) for continuous data replication and cutover, Cloud SQL for managed database hosting, and Cloud Run to deploy the existing application without modifying its source code.
+
+The infrastructure was built using Terraform, with additional security controls implemented through IAM, private networking, and Secret Manager. The migration exercise included validating 60,224 requisition records at the cutover checkpoint and testing restricted access to both the application and database.
+
+Core design principle: Prioritize data security, integrity, and operational continuity throughout the migration by keeping database traffic on controlled network paths, enforcing least-privilege access, protecting credentials, and minimizing service disruption during the transition to Google Cloud.
 ## Architecture
 
 ~~~mermaid

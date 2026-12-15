@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+tfplan
+config.ini
+app.py
+*.sql
+*.sql.gz
+*.pem
+*.key
